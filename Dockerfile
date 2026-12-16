@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM node:22-alpine AS deps
+FROM node:25-alpine AS deps
 WORKDIR /app
 
 RUN npm install -g npm@11
@@ -8,7 +8,7 @@ RUN npm install -g npm@11
 COPY package.json package-lock.json* ./
 RUN npm ci
 
-FROM node:22-alpine AS builder
+FROM node:25-alpine AS builder
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
@@ -19,7 +19,7 @@ COPY . .
 # build, and the value is not in the runtime image (production sets DATABASE_URL in the Dokploy environment).
 RUN DATABASE_URL=postgres://build-placeholder@127.0.0.1:1/build-placeholder npm run build
 
-FROM node:22-alpine AS runner
+FROM node:25-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
